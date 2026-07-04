@@ -1,0 +1,1693 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Startup Universe — Etkinlik Merkezi</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet"/>
+<style>
+  :root {
+    --bg: #0a0a0f;
+    --surface: #111118;
+    --card: #16161f;
+    --border: #23232e;
+    --accent1: #ff4d00;
+    --accent2: #c837f5;
+    --accent3: #00e5ff;
+    --accent4: #ffe600;
+    --text: #f0f0f8;
+    --muted: #6b6b80;
+    --font-display: 'Syne', sans-serif;
+    --font-body: 'DM Sans', sans-serif;
+  }
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--font-body);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* NOISE OVERLAY */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+    pointer-events: none;
+    z-index: 9999;
+    opacity: 0.5;
+  }
+
+  /* MESH BACKGROUND */
+  .mesh-bg {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 0;
+    overflow: hidden;
+  }
+  .mesh-bg::before {
+    content: '';
+    position: absolute;
+    top: -200px; left: -200px;
+    width: 600px; height: 600px;
+    background: radial-gradient(circle, rgba(255,77,0,0.18) 0%, transparent 70%);
+    animation: driftA 14s ease-in-out infinite alternate;
+  }
+  .mesh-bg::after {
+    content: '';
+    position: absolute;
+    bottom: -200px; right: -200px;
+    width: 700px; height: 700px;
+    background: radial-gradient(circle, rgba(200,55,245,0.15) 0%, transparent 70%);
+    animation: driftB 18s ease-in-out infinite alternate;
+  }
+  .mesh-extra {
+    position: fixed;
+    top: 40%; left: 50%;
+    width: 500px; height: 500px;
+    transform: translate(-50%, -50%);
+    background: radial-gradient(circle, rgba(0,229,255,0.07) 0%, transparent 65%);
+    pointer-events: none;
+    z-index: 0;
+    animation: driftC 22s ease-in-out infinite alternate;
+  }
+  @keyframes driftA { from { transform: translate(0,0) scale(1); } to { transform: translate(120px, 80px) scale(1.2); } }
+  @keyframes driftB { from { transform: translate(0,0) scale(1); } to { transform: translate(-80px, -120px) scale(1.15); } }
+  @keyframes driftC { from { transform: translate(-50%,-50%) scale(1); } to { transform: translate(-40%,-60%) scale(1.3); } }
+
+  /* LAYOUT */
+  .app { position: relative; z-index: 1; }
+
+  /* HEADER */
+  header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 22px 40px;
+    border-bottom: 1px solid var(--border);
+    backdrop-filter: blur(20px);
+    background: rgba(10,10,15,0.7);
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    animation: slideDown 0.6s cubic-bezier(0.16,1,0.3,1) both;
+  }
+  @keyframes slideDown { from { opacity:0; transform:translateY(-20px); } to { opacity:1; transform:translateY(0); } }
+
+  .logo {
+    font-family: var(--font-display);
+    font-size: 1.4rem;
+    font-weight: 800;
+    letter-spacing: -0.03em;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .logo-dot {
+    width: 10px; height: 10px;
+    background: var(--accent1);
+    border-radius: 50%;
+    box-shadow: 0 0 16px var(--accent1);
+    animation: pulse 2s infinite;
+  }
+  @keyframes pulse {
+    0%, 100% { transform: scale(1); box-shadow: 0 0 16px var(--accent1); }
+    50% { transform: scale(1.4); box-shadow: 0 0 28px var(--accent1); }
+  }
+  .logo span { color: var(--accent1); }
+
+  nav { display: flex; gap: 8px; align-items: center; }
+  .nav-btn {
+    background: transparent;
+    border: 1px solid var(--border);
+    color: var(--muted);
+    padding: 8px 18px;
+    border-radius: 8px;
+    font-family: var(--font-body);
+    font-size: 0.88rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.2s;
+    letter-spacing: 0.01em;
+  }
+  .nav-btn:hover { border-color: var(--accent3); color: var(--accent3); background: rgba(0,229,255,0.06); }
+  .nav-btn.active { background: var(--accent1); border-color: var(--accent1); color: #fff; font-weight: 600; }
+
+  .add-btn {
+    background: linear-gradient(135deg, var(--accent1), var(--accent2));
+    border: none;
+    color: #fff;
+    padding: 10px 22px;
+    border-radius: 10px;
+    font-family: var(--font-display);
+    font-size: 0.88rem;
+    font-weight: 700;
+    cursor: pointer;
+    letter-spacing: 0.02em;
+    transition: all 0.25s;
+    box-shadow: 0 4px 20px rgba(255,77,0,0.3);
+  }
+  .add-btn:hover { transform: translateY(-2px); box-shadow: 0 8px 30px rgba(255,77,0,0.5); }
+
+  /* HERO */
+  .hero {
+    padding: 60px 40px 30px;
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+    animation: fadeUp 0.7s 0.2s cubic-bezier(0.16,1,0.3,1) both;
+  }
+  @keyframes fadeUp { from { opacity:0; transform:translateY(30px); } to { opacity:1; transform:translateY(0); } }
+
+  .hero-label {
+    font-size: 0.75rem;
+    font-weight: 500;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--accent3);
+    margin-bottom: 12px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .hero-label::before {
+    content: '';
+    display: inline-block;
+    width: 24px; height: 2px;
+    background: var(--accent3);
+  }
+  .hero-title {
+    font-family: var(--font-display);
+    font-size: clamp(2.6rem, 6vw, 4.5rem);
+    font-weight: 800;
+    line-height: 0.95;
+    letter-spacing: -0.04em;
+    max-width: 700px;
+  }
+  .hero-title .highlight {
+    background: linear-gradient(90deg, var(--accent1), var(--accent2));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+  .hero-sub {
+    margin-top: 20px;
+    font-size: 1rem;
+    color: var(--muted);
+    max-width: 420px;
+    line-height: 1.65;
+    font-weight: 300;
+  }
+
+  /* STATS */
+  .stats-row {
+    display: flex;
+    gap: 2px;
+    padding: 0 40px 40px;
+    animation: fadeUp 0.7s 0.35s cubic-bezier(0.16,1,0.3,1) both;
+  }
+  .stat-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 20px 28px;
+    flex: 1;
+    transition: all 0.25s;
+    position: relative;
+    overflow: hidden;
+  }
+  .stat-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 2px;
+    background: linear-gradient(90deg, transparent, var(--accent-c, var(--accent1)), transparent);
+    transform: scaleX(0);
+    transition: transform 0.4s;
+  }
+  .stat-card:hover::before { transform: scaleX(1); }
+  .stat-card:hover { transform: translateY(-3px); background: #1a1a24; }
+  .stat-card:nth-child(1) { --accent-c: var(--accent1); border-radius: 14px 4px 4px 14px; }
+  .stat-card:nth-child(2) { --accent-c: var(--accent2); border-radius: 4px; }
+  .stat-card:nth-child(3) { --accent-c: var(--accent3); border-radius: 4px; }
+  .stat-card:nth-child(4) { --accent-c: var(--accent4); border-radius: 4px 14px 14px 4px; }
+
+  .stat-num {
+    font-family: var(--font-display);
+    font-size: 2.4rem;
+    font-weight: 800;
+    letter-spacing: -0.04em;
+    color: var(--text);
+  }
+  .stat-num span { color: var(--accent-c, var(--accent1)); }
+  .stat-label { font-size: 0.8rem; color: var(--muted); margin-top: 4px; font-weight: 400; }
+
+  /* MAIN GRID */
+  .main-grid {
+    display: grid;
+    grid-template-columns: 1fr 360px;
+    gap: 2px;
+    padding: 0 40px 60px;
+    animation: fadeUp 0.7s 0.45s cubic-bezier(0.16,1,0.3,1) both;
+  }
+
+  /* CALENDAR SECTION */
+  .calendar-section { display: flex; flex-direction: column; gap: 2px; }
+
+  .section-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 16px;
+  }
+  .section-title {
+    font-family: var(--font-display);
+    font-size: 1.15rem;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .section-title .dot {
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    background: var(--accent1);
+    box-shadow: 0 0 10px var(--accent1);
+  }
+
+  .month-nav {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .month-name {
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: 1rem;
+    letter-spacing: -0.01em;
+    min-width: 120px;
+    text-align: center;
+  }
+  .arrow-btn {
+    width: 34px; height: 34px;
+    border: 1px solid var(--border);
+    background: var(--card);
+    color: var(--text);
+    border-radius: 8px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1rem;
+    transition: all 0.2s;
+  }
+  .arrow-btn:hover { border-color: var(--accent1); color: var(--accent1); }
+
+  /* CALENDAR GRID */
+  .calendar-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 18px;
+    overflow: hidden;
+  }
+  .cal-days-header {
+    display: grid;
+    grid-template-columns: repeat(7,1fr);
+    border-bottom: 1px solid var(--border);
+    padding: 14px 0 10px;
+  }
+  .cal-day-name {
+    text-align: center;
+    font-size: 0.72rem;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+  .cal-days-name-sun { color: var(--accent1) !important; }
+
+  .cal-grid {
+    display: grid;
+    grid-template-columns: repeat(7,1fr);
+    padding: 8px;
+    gap: 3px;
+  }
+  .cal-cell {
+    aspect-ratio: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    border-radius: 10px;
+    cursor: pointer;
+    position: relative;
+    transition: all 0.2s;
+    font-size: 0.85rem;
+    font-weight: 500;
+  }
+  .cal-cell:hover { background: rgba(255,255,255,0.06); }
+  .cal-cell.other-month { color: var(--muted); opacity: 0.4; }
+  .cal-cell.today {
+    background: linear-gradient(135deg, var(--accent1), var(--accent2));
+    color: #fff;
+    font-weight: 700;
+    box-shadow: 0 4px 18px rgba(255,77,0,0.4);
+  }
+  .cal-cell.has-event::after {
+    content: '';
+    position: absolute;
+    bottom: 4px;
+    width: 5px; height: 5px;
+    border-radius: 50%;
+    background: var(--accent3);
+    box-shadow: 0 0 6px var(--accent3);
+  }
+  .cal-cell.today.has-event::after { background: #fff; }
+  .cal-cell.selected:not(.today) {
+    background: rgba(255,77,0,0.15);
+    border: 1px solid var(--accent1);
+    color: var(--accent1);
+  }
+
+  /* EVENTS LIST */
+  .events-section { display: flex; flex-direction: column; gap: 10px; }
+  .event-list-container { display: flex; flex-direction: column; gap: 8px; max-height: 400px; overflow-y: auto; padding-right: 4px; }
+  .event-list-container::-webkit-scrollbar { width: 4px; }
+  .event-list-container::-webkit-scrollbar-thumb { background: var(--border); border-radius: 4px; }
+
+  .event-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 16px 18px;
+    cursor: pointer;
+    transition: all 0.25s;
+    position: relative;
+    overflow: hidden;
+    animation: cardIn 0.5s cubic-bezier(0.16,1,0.3,1) both;
+  }
+  @keyframes cardIn { from { opacity:0; transform:translateX(-16px); } to { opacity:1; transform:translateX(0); } }
+  .event-card::before {
+    content: '';
+    position: absolute;
+    left: 0; top: 0; bottom: 0;
+    width: 3px;
+    background: var(--ev-color, var(--accent1));
+    border-radius: 3px 0 0 3px;
+  }
+  .event-card:hover {
+    border-color: var(--ev-color, var(--accent1));
+    transform: translateX(4px);
+    background: #1b1b24;
+  }
+  .ev-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; }
+  .ev-title {
+    font-family: var(--font-display);
+    font-size: 0.95rem;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+    line-height: 1.3;
+  }
+  .ev-badge {
+    font-size: 0.68rem;
+    font-weight: 600;
+    padding: 3px 9px;
+    border-radius: 20px;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    white-space: nowrap;
+    background: rgba(255,255,255,0.06);
+    color: var(--ev-color, var(--accent1));
+    border: 1px solid var(--ev-color, var(--accent1));
+    opacity: 0.9;
+  }
+  .ev-meta {
+    margin-top: 8px;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+  .ev-meta-item {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 0.78rem;
+    color: var(--muted);
+    font-weight: 400;
+  }
+  .ev-meta-item svg { opacity: 0.6; }
+  .ev-desc {
+    margin-top: 8px;
+    font-size: 0.8rem;
+    color: var(--muted);
+    line-height: 1.55;
+    font-weight: 300;
+  }
+  .ev-reminder {
+    margin-top: 10px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 0.73rem;
+    color: var(--accent4);
+    font-weight: 500;
+    background: rgba(255,230,0,0.08);
+    border: 1px solid rgba(255,230,0,0.2);
+    border-radius: 6px;
+    padding: 5px 10px;
+    width: fit-content;
+  }
+
+  /* SIDEBAR */
+  .sidebar { display: flex; flex-direction: column; gap: 16px; }
+
+  /* UPCOMING WIDGET */
+  .widget {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 18px;
+    overflow: hidden;
+    animation: fadeUp 0.7s 0.55s cubic-bezier(0.16,1,0.3,1) both;
+  }
+  .widget-header {
+    padding: 18px 20px 14px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .widget-title {
+    font-family: var(--font-display);
+    font-size: 0.9rem;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .widget-badge {
+    font-size: 0.7rem;
+    background: var(--accent1);
+    color: #fff;
+    padding: 2px 8px;
+    border-radius: 20px;
+    font-weight: 600;
+  }
+  .widget-body { padding: 10px 0; }
+
+  .upcoming-item {
+    padding: 12px 20px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    cursor: pointer;
+    transition: background 0.2s;
+    border-bottom: 1px solid rgba(35,35,46,0.5);
+  }
+  .upcoming-item:last-child { border-bottom: none; }
+  .upcoming-item:hover { background: rgba(255,255,255,0.03); }
+  .upcoming-date-box {
+    min-width: 44px; height: 44px;
+    border-radius: 10px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    background: rgba(255,77,0,0.1);
+    border: 1px solid rgba(255,77,0,0.25);
+    flex-shrink: 0;
+  }
+  .upcoming-date-box.c2 { background: rgba(200,55,245,0.1); border-color: rgba(200,55,245,0.25); }
+  .upcoming-date-box.c3 { background: rgba(0,229,255,0.08); border-color: rgba(0,229,255,0.2); }
+  .upcoming-date-box.c4 { background: rgba(255,230,0,0.08); border-color: rgba(255,230,0,0.2); }
+
+  .ud-day {
+    font-family: var(--font-display);
+    font-size: 1rem;
+    font-weight: 800;
+    line-height: 1;
+    color: var(--text);
+  }
+  .ud-mo { font-size: 0.6rem; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: 0.06em; }
+  .upcoming-info { flex: 1; min-width: 0; }
+  .upcoming-title {
+    font-size: 0.85rem;
+    font-weight: 600;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    letter-spacing: -0.01em;
+  }
+  .upcoming-time { font-size: 0.75rem; color: var(--muted); margin-top: 2px; }
+
+  /* NOTIFICATION WIDGET */
+  .notif-widget { animation: fadeUp 0.7s 0.65s cubic-bezier(0.16,1,0.3,1) both; }
+  .notif-item {
+    padding: 14px 20px;
+    display: flex;
+    gap: 12px;
+    align-items: flex-start;
+    border-bottom: 1px solid rgba(35,35,46,0.5);
+    transition: background 0.2s;
+  }
+  .notif-item:last-child { border-bottom: none; }
+  .notif-item:hover { background: rgba(255,255,255,0.03); }
+  .notif-icon {
+    width: 32px; height: 32px;
+    border-radius: 8px;
+    background: rgba(0,229,255,0.1);
+    border: 1px solid rgba(0,229,255,0.25);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    margin-top: 1px;
+  }
+  .notif-icon.warn { background: rgba(255,230,0,0.1); border-color: rgba(255,230,0,0.25); }
+  .notif-icon.success { background: rgba(0,230,130,0.1); border-color: rgba(0,230,130,0.25); }
+  .notif-text { font-size: 0.8rem; color: var(--text); line-height: 1.5; }
+  .notif-text strong { font-weight: 600; color: var(--text); }
+  .notif-time { font-size: 0.7rem; color: var(--muted); margin-top: 3px; }
+
+  /* MODAL */
+  .modal-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.75);
+    backdrop-filter: blur(10px);
+    z-index: 1000;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.3s;
+  }
+  .modal-overlay.open { opacity: 1; pointer-events: all; }
+  .modal {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 22px;
+    width: 100%;
+    max-width: 480px;
+    padding: 32px;
+    transform: translateY(30px) scale(0.96);
+    transition: all 0.35s cubic-bezier(0.16,1,0.3,1);
+    position: relative;
+    overflow: hidden;
+  }
+  .modal-overlay.open .modal { transform: translateY(0) scale(1); }
+  .modal::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 3px;
+    background: linear-gradient(90deg, var(--accent1), var(--accent2), var(--accent3));
+  }
+  .modal-title {
+    font-family: var(--font-display);
+    font-size: 1.35rem;
+    font-weight: 800;
+    letter-spacing: -0.03em;
+    margin-bottom: 24px;
+  }
+  .form-group { margin-bottom: 16px; }
+  .form-label {
+    display: block;
+    font-size: 0.78rem;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 7px;
+  }
+  .form-input {
+    width: 100%;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 11px 14px;
+    color: var(--text);
+    font-family: var(--font-body);
+    font-size: 0.9rem;
+    outline: none;
+    transition: border-color 0.2s;
+  }
+  .form-input:focus { border-color: var(--accent1); }
+  .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .form-select {
+    width: 100%;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 11px 14px;
+    color: var(--text);
+    font-family: var(--font-body);
+    font-size: 0.9rem;
+    outline: none;
+    cursor: pointer;
+    appearance: none;
+    transition: border-color 0.2s;
+  }
+  .form-select:focus { border-color: var(--accent1); }
+
+  .color-row { display: flex; gap: 8px; margin-top: 6px; }
+  .color-swatch {
+    width: 28px; height: 28px;
+    border-radius: 8px;
+    cursor: pointer;
+    border: 2px solid transparent;
+    transition: all 0.2s;
+  }
+  .color-swatch.selected, .color-swatch:hover { border-color: #fff; transform: scale(1.15); }
+
+  .modal-actions { display: flex; gap: 10px; margin-top: 24px; }
+  .btn-cancel {
+    flex: 1;
+    background: var(--card);
+    border: 1px solid var(--border);
+    color: var(--muted);
+    padding: 13px;
+    border-radius: 12px;
+    font-family: var(--font-body);
+    font-size: 0.9rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .btn-cancel:hover { border-color: var(--muted); color: var(--text); }
+  .btn-save {
+    flex: 2;
+    background: linear-gradient(135deg, var(--accent1), var(--accent2));
+    border: none;
+    color: #fff;
+    padding: 13px;
+    border-radius: 12px;
+    font-family: var(--font-display);
+    font-size: 0.95rem;
+    font-weight: 700;
+    cursor: pointer;
+    letter-spacing: 0.01em;
+    transition: all 0.2s;
+    box-shadow: 0 4px 20px rgba(255,77,0,0.3);
+  }
+  .btn-save:hover { transform: translateY(-1px); box-shadow: 0 8px 28px rgba(255,77,0,0.45); }
+
+  .close-btn {
+    position: absolute;
+    top: 16px; right: 16px;
+    width: 32px; height: 32px;
+    border-radius: 8px;
+    background: var(--card);
+    border: 1px solid var(--border);
+    color: var(--muted);
+    cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1rem;
+    transition: all 0.2s;
+  }
+  .close-btn:hover { color: var(--text); border-color: var(--muted); }
+
+  .empty-state {
+    text-align: center;
+    padding: 40px 20px;
+    color: var(--muted);
+  }
+  .empty-state-icon {
+    font-size: 2.5rem;
+    margin-bottom: 12px;
+    opacity: 0.3;
+    filter: grayscale(1);
+  }
+  .empty-title { font-family: var(--font-display); font-size: 1rem; font-weight: 700; margin-bottom: 6px; color: var(--text); opacity: 0.5; }
+  .empty-sub { font-size: 0.82rem; opacity: 0.7; }
+
+  .toast {
+    position: fixed;
+    bottom: 30px; right: 30px;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 14px 20px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 0.88rem;
+    font-weight: 500;
+    z-index: 2000;
+    transform: translateY(80px);
+    opacity: 0;
+    transition: all 0.35s cubic-bezier(0.16,1,0.3,1);
+    box-shadow: 0 8px 32px rgba(0,0,0,0.4);
+    border-left: 3px solid var(--accent3);
+  }
+  .toast.show { transform: translateY(0); opacity: 1; }
+  .toast-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--accent3); box-shadow: 0 0 8px var(--accent3); }
+
+  @media (max-width: 900px) {
+    .main-grid { grid-template-columns: 1fr; }
+    header { padding: 16px 20px; }
+    .hero, .stats-row, .main-grid { padding-left: 20px; padding-right: 20px; }
+    .stats-row { flex-wrap: wrap; }
+    .stat-card { flex: calc(50% - 1px); min-width: calc(50% - 1px); }
+  }
+
+  /* LOGIN SCREEN */
+  .login-screen {
+    position: fixed;
+    inset: 0;
+    z-index: 500;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+  }
+  .login-card {
+    position: relative;
+    z-index: 1;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 22px;
+    width: 100%;
+    max-width: 420px;
+    padding: 40px 36px;
+    animation: fadeUp 0.6s cubic-bezier(0.16,1,0.3,1) both;
+    overflow: hidden;
+  }
+  .login-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 3px;
+    background: linear-gradient(90deg, var(--accent1), var(--accent2), var(--accent3));
+  }
+  .login-logo {
+    font-family: var(--font-display);
+    font-size: 1.5rem;
+    font-weight: 800;
+    letter-spacing: -0.03em;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 6px;
+  }
+  .login-logo .logo-dot { width: 10px; height: 10px; background: var(--accent1); border-radius: 50%; box-shadow: 0 0 16px var(--accent1); animation: pulse 2s infinite; }
+  .login-logo span { color: var(--accent1); }
+  .login-sub { color: var(--muted); font-size: 0.88rem; margin-bottom: 28px; line-height: 1.55; font-weight: 300; }
+  .login-error {
+    display: none;
+    background: rgba(255,45,107,0.1);
+    border: 1px solid rgba(255,45,107,0.3);
+    color: #ff6b93;
+    font-size: 0.8rem;
+    padding: 10px 14px;
+    border-radius: 10px;
+    margin-top: 12px;
+  }
+  .login-error.show { display: block; }
+  .login-note {
+    margin-top: 22px;
+    font-size: 0.74rem;
+    color: var(--muted);
+    line-height: 1.6;
+    padding-top: 18px;
+    border-top: 1px solid var(--border);
+  }
+
+  /* USER BADGE / LOGOUT */
+  .user-box { display: flex; align-items: center; gap: 10px; }
+  .user-pill {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background: var(--card);
+    border: 1px solid var(--border);
+    padding: 7px 14px;
+    border-radius: 20px;
+    font-size: 0.8rem;
+    color: var(--muted);
+  }
+  .user-pill .role-tag {
+    font-size: 0.65rem;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    padding: 2px 8px;
+    border-radius: 10px;
+  }
+  .role-tag.admin { background: rgba(255,77,0,0.15); color: var(--accent1); }
+  .role-tag.member { background: rgba(0,229,255,0.12); color: var(--accent3); }
+  .logout-btn {
+    background: transparent;
+    border: 1px solid var(--border);
+    color: var(--muted);
+    padding: 7px 14px;
+    border-radius: 20px;
+    font-size: 0.8rem;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .logout-btn:hover { border-color: var(--accent1); color: var(--accent1); }
+
+  .card-actions { display: flex; gap: 6px; }
+  .icon-btn {
+    width: 26px; height: 26px;
+    border-radius: 7px;
+    border: 1px solid var(--border);
+    background: rgba(255,255,255,0.03);
+    color: var(--muted);
+    display: flex; align-items: center; justify-content: center;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .icon-btn:hover { color: var(--text); border-color: var(--muted); }
+  .icon-btn.danger:hover { color: #ff2d6b; border-color: #ff2d6b; }
+  .fav-btn.active { color: var(--accent4); border-color: var(--accent4); background: rgba(255,230,0,0.08); }
+
+  @media (max-width: 900px) {
+    .user-pill span.pill-email { display: none; }
+  }
+</style>
+</head>
+<body>
+<div class="mesh-bg"></div>
+<div class="mesh-extra"></div>
+
+<!-- LOGIN SCREEN -->
+<div class="login-screen" id="loginScreen">
+  <div class="login-card">
+    <div class="login-logo"><div class="logo-dot"></div>Startup<span>Universe</span></div>
+    <div class="login-sub">Etkinlik takvimine erisim icin e-posta adresinizi girin.</div>
+    <div class="form-group">
+      <label class="form-label">E-posta</label>
+      <input type="email" class="form-input" id="loginEmail" placeholder="ornek@sirket.com" onkeydown="if(event.key==='Enter')doLogin()" />
+    </div>
+    <div class="form-group" id="passcodeGroup" style="display:none">
+      <label class="form-label">Yonetici Sifresi</label>
+      <input type="password" class="form-input" id="loginPasscode" placeholder="Sifreni gir" onkeydown="if(event.key==='Enter')doLogin()" />
+    </div>
+    <button class="btn-save" style="width:100%" onclick="doLogin()"><span id="loginBtnLabel">Giris Yap</span></button>
+    <div class="login-error" id="loginError">Gecerli bir e-posta adresi girin.</div>
+    <div class="login-note">Etkinlikleri herkes goruntuleyebilir ve favorileyebilir. Etkinlik ekleme ve duzenleme yetkisi sadece yonetici e-posta adresine tanimlidir.</div>
+  </div>
+</div>
+
+<div class="app" id="appRoot" style="display:none">
+
+  <!-- HEADER -->
+  <header>
+    <div class="logo">
+      <div class="logo-dot"></div>
+      Startup<span>Universe</span>
+    </div>
+    <nav>
+      <button class="nav-btn active" onclick="switchView('takvim')">Takvim</button>
+      <button class="nav-btn" onclick="switchView('liste')">Liste</button>
+      <button class="nav-btn" onclick="switchView('hatirlatici')">Hatirlaticilar</button>
+    </nav>
+    <div class="user-box">
+      <button class="add-btn" id="addEventBtn" onclick="openModal()" style="display:none">+ Etkinlik Ekle</button>
+      <div class="user-pill" id="userPill">
+        <span class="role-tag member" id="roleTag">Uye</span>
+        <span class="pill-email" id="pillEmail"></span>
+      </div>
+      <button class="logout-btn" onclick="doLogout()">Cikis</button>
+    </div>
+  </header>
+
+  <!-- HERO -->
+  <div class="hero">
+    <div class="hero-label">Girişimcilik Ekosistemi</div>
+    <h1 class="hero-title">Hic bir etkinligi<br><span class="highlight">kacirma.</span></h1>
+    <p class="hero-sub">Demo gunleri, yatirimci bulusmalari, hackathonlar ve daha fazlasi — hepsi tek yerde.</p>
+  </div>
+
+  <!-- STATS -->
+  <div class="stats-row">
+    <div class="stat-card">
+      <div class="stat-num" id="stat-total">0<span>+</span></div>
+      <div class="stat-label">Toplam Etkinlik</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-num" id="stat-upcoming">0<span></span></div>
+      <div class="stat-label">Yaklasan</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-num" id="stat-reminders">0<span></span></div>
+      <div class="stat-label">Hatirlatici</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-num" id="stat-today">0<span></span></div>
+      <div class="stat-label">Bugun</div>
+    </div>
+  </div>
+
+  <!-- MAIN GRID -->
+  <div class="main-grid">
+
+    <!-- CALENDAR + EVENTS -->
+    <div class="calendar-section">
+
+      <!-- Calendar Header -->
+      <div class="section-header">
+        <div class="section-title"><div class="dot"></div><span id="calTitle">Temmuz 2025</span></div>
+        <div class="month-nav">
+          <button class="arrow-btn" onclick="changeMonth(-1)">&#8592;</button>
+          <span class="month-name" id="monthDisplay">Temmuz 2025</span>
+          <button class="arrow-btn" onclick="changeMonth(1)">&#8594;</button>
+        </div>
+      </div>
+
+      <!-- Calendar -->
+      <div class="calendar-card">
+        <div class="cal-days-header">
+          <div class="cal-day-name cal-days-name-sun">Paz</div>
+          <div class="cal-day-name">Pts</div>
+          <div class="cal-day-name">Sal</div>
+          <div class="cal-day-name">Crs</div>
+          <div class="cal-day-name">Per</div>
+          <div class="cal-day-name">Cum</div>
+          <div class="cal-day-name">Cts</div>
+        </div>
+        <div class="cal-grid" id="calGrid"></div>
+      </div>
+
+      <!-- Events for selected date -->
+      <div class="events-section" style="margin-top:18px;">
+        <div class="section-header">
+          <div class="section-title"><div class="dot" style="background:var(--accent3);box-shadow:0 0 10px var(--accent3)"></div><span id="evListTitle">Etkinlikler</span></div>
+          <span style="font-size:0.78rem;color:var(--muted)" id="evCount"></span>
+        </div>
+        <div class="event-list-container" id="eventList"></div>
+      </div>
+    </div>
+
+    <!-- SIDEBAR -->
+    <div class="sidebar">
+
+      <!-- Upcoming Events -->
+      <div class="widget">
+        <div class="widget-header">
+          <div class="widget-title">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+            Yaklasan Etkinlikler
+          </div>
+          <span class="widget-badge" id="upcomingBadge">0</span>
+        </div>
+        <div class="widget-body" id="upcomingList"></div>
+      </div>
+
+      <!-- Favorites -->
+      <div class="widget" style="animation: fadeUp 0.7s 0.6s cubic-bezier(0.16,1,0.3,1) both;">
+        <div class="widget-header">
+          <div class="widget-title">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="var(--accent4)" stroke="var(--accent4)" stroke-width="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+            Favorilerim
+          </div>
+          <span class="widget-badge" id="favoritesBadge" style="background:var(--accent4);color:#0a0a0f">0</span>
+        </div>
+        <div class="widget-body" id="favoritesList"></div>
+      </div>
+
+      <!-- Notifications -->
+      <div class="widget notif-widget">
+        <div class="widget-header">
+          <div class="widget-title">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="var(--accent3)" stroke-width="2.5"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+            Bildirimler
+          </div>
+        </div>
+        <div class="widget-body">
+          <div class="notif-item">
+            <div class="notif-icon">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="var(--accent3)" stroke-width="2.5"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+            </div>
+            <div>
+              <div class="notif-text"><strong>Demo Day Istanbul</strong> etkinligi 3 gun sonra.</div>
+              <div class="notif-time">Az once</div>
+            </div>
+          </div>
+          <div class="notif-item">
+            <div class="notif-icon warn">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="var(--accent4)" stroke-width="2.5"><path d="M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+            </div>
+            <div>
+              <div class="notif-text"><strong>Basvuru son tarihi</strong> — Techstars Ankara yarinki gun bitiyor.</div>
+              <div class="notif-time">2 saat once</div>
+            </div>
+          </div>
+          <div class="notif-item">
+            <div class="notif-icon success">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#00e682" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+            </div>
+            <div>
+              <div class="notif-text"><strong>Hackathon 2025</strong> etkinligine kaydedildiniz.</div>
+              <div class="notif-time">Dun</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Category Filter -->
+      <div class="widget" style="animation: fadeUp 0.7s 0.75s cubic-bezier(0.16,1,0.3,1) both;">
+        <div class="widget-header">
+          <div class="widget-title">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/></svg>
+            Kategoriler
+          </div>
+        </div>
+        <div class="widget-body" style="padding: 12px 20px; display:flex; flex-wrap:wrap; gap:7px;">
+          <button onclick="filterCategory('Tumu')" class="cat-btn active-cat" data-cat="Tumu" style="--cc:var(--accent1)">Tumu</button>
+          <button onclick="filterCategory('Demo')" class="cat-btn" data-cat="Demo" style="--cc:var(--accent1)">Demo</button>
+          <button onclick="filterCategory('Yatirim')" class="cat-btn" data-cat="Yatirim" style="--cc:var(--accent2)">Yatirim</button>
+          <button onclick="filterCategory('Hackathon')" class="cat-btn" data-cat="Hackathon" style="--cc:var(--accent3)">Hackathon</button>
+          <button onclick="filterCategory('Network')" class="cat-btn" data-cat="Network" style="--cc:var(--accent4)">Network</button>
+          <button onclick="filterCategory('Egitim')" class="cat-btn" data-cat="Egitim" style="--cc:#00e682">Egitim</button>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<!-- MODAL -->
+<div class="modal-overlay" id="modalOverlay" onclick="closeModalOutside(event)">
+  <div class="modal">
+    <button class="close-btn" onclick="closeModal()">x</button>
+    <div class="modal-title" id="modalTitle">Yeni Etkinlik</div>
+    <div class="form-group">
+      <label class="form-label">Etkinlik Adi</label>
+      <input type="text" class="form-input" id="inp-title" placeholder="Demo Day Istanbul 2025..." />
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label class="form-label">Tarih</label>
+        <input type="date" class="form-input" id="inp-date" />
+      </div>
+      <div class="form-group">
+        <label class="form-label">Saat</label>
+        <input type="time" class="form-input" id="inp-time" value="10:00" />
+      </div>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Kategori</label>
+      <select class="form-select" id="inp-cat">
+        <option value="Demo">Demo</option>
+        <option value="Yatirim">Yatirim</option>
+        <option value="Hackathon">Hackathon</option>
+        <option value="Network">Network</option>
+        <option value="Egitim">Egitim</option>
+      </select>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Aciklama</label>
+      <input type="text" class="form-input" id="inp-desc" placeholder="Kisa etkinlik aciklamasi..." />
+    </div>
+    <div class="form-group">
+      <label class="form-label">Renk</label>
+      <div class="color-row" id="colorRow">
+        <div class="color-swatch selected" data-color="#ff4d00" style="background:#ff4d00" onclick="selectColor(this)"></div>
+        <div class="color-swatch" data-color="#c837f5" style="background:#c837f5" onclick="selectColor(this)"></div>
+        <div class="color-swatch" data-color="#00e5ff" style="background:#00e5ff" onclick="selectColor(this)"></div>
+        <div class="color-swatch" data-color="#ffe600" style="background:#ffe600" onclick="selectColor(this)"></div>
+        <div class="color-swatch" data-color="#00e682" style="background:#00e682" onclick="selectColor(this)"></div>
+        <div class="color-swatch" data-color="#ff2d6b" style="background:#ff2d6b" onclick="selectColor(this)"></div>
+      </div>
+    </div>
+    <div class="form-group" style="display:flex;align-items:center;gap:10px;margin-top:4px;">
+      <input type="checkbox" id="inp-reminder" style="width:16px;height:16px;accent-color:var(--accent4);cursor:pointer;" />
+      <label for="inp-reminder" style="font-size:0.85rem;color:var(--muted);cursor:pointer;font-weight:500;">Hatirlatici ekle (1 gun once)</label>
+    </div>
+    <div class="modal-actions">
+      <button class="btn-cancel" onclick="closeModal()">Iptal</button>
+      <button class="btn-save" onclick="saveEvent()"><span id="btnSaveLabel">Etkinligi Kaydet</span></button>
+    </div>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast">
+  <div class="toast-dot"></div>
+  <span id="toastMsg">Etkinlik eklendi!</span>
+</div>
+
+<style>
+  .cat-btn {
+    background: rgba(255,255,255,0.04);
+    border: 1px solid var(--border);
+    color: var(--muted);
+    padding: 6px 13px;
+    border-radius: 20px;
+    font-size: 0.78rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s;
+    font-family: var(--font-body);
+  }
+  .cat-btn:hover, .cat-btn.active-cat {
+    background: rgba(255,255,255,0.08);
+    border-color: var(--cc);
+    color: var(--cc);
+  }
+</style>
+
+<script>
+/**
+ * ============================================================
+ * KURULUM NOTU — Bu dosyayi kullanmadan once 2 sey yapman lazim:
+ *
+ * 1) AIRTABLE ANAHTARI (TOKEN) ALMA:
+ *    - https://airtable.com/create/tokens adresine git
+ *    - "Create new token" -> isim ver (orn: Girisim Evreni)
+ *    - Scopes: data.records:read ve data.records:write ekle
+ *    - Access: sadece "Girişim Evreni - Etkinlikler" base'ini sec
+ *    - "Create token" -> sana bir kez gosterilecek kodu (pat... ile
+ *      baslar) kopyala, asagidaki AIRTABLE_TOKEN satirina yapistir.
+ *
+ * 2) GITHUB PAGES'E YAYINLAMA:
+ *    - github.com'da yeni bir repo olustur (orn: girisim-evreni)
+ *    - Bu dosyayi repoya yukle, adini "index.html" yap
+ *      (repo sayfasinda "Add file" -> "Upload files", surukle-birak yeterli)
+ *    - Repo Settings -> Pages -> Branch: main / (root) -> Save
+ *    - Birkac dakika sonra sana bir adres verecek:
+ *      https://KULLANICI-ADIN.github.io/girisim-evreni/
+ *
+ * GUVENLIK NOTU: Asagidaki AIRTABLE_TOKEN bu dosyanin icinde acik
+ * halde durur. Sadece "Girişim Evreni - Etkinlikler" base'ine erisimi
+ * oldugu icin baska hicbir verine (diger Airtable base'lerine) zarar
+ * veremez; olasi kotu niyetli bir kullanici en fazla bu tek takvime
+ * sahte etkinlik ekleyebilir, sen de onu gorup silebilirsin.
+ * ============================================================
+ */
+
+const MONTHS_TR = ['Ocak','Subat','Mart','Nisan','Mayis','Haziran','Temmuz','Agustos','Eylul','Ekim','Kasim','Aralik'];
+const CAT_COLORS = { Demo:'#ff4d00', Yatirim:'#c837f5', Hackathon:'#00e5ff', Network:'#ffe600', Egitim:'#00e682' };
+
+// ============================================================
+// AYARLAR — Airtable'dan alacagin ozel anahtari (token) asagiya yapistir.
+// Nasil alinacagi bu dosyanin en altindaki notta anlatiliyor.
+// ============================================================
+const AIRTABLE_TOKEN = 'patAJ6h8nzmuvquSS.40c5e686d1064ec022279fe3308fd5713210c6b16c3c2a30f5cbfe435c050716'; // orn: 'patAbC123...'
+const AIRTABLE_BASE_ID = 'appNDCZJKVojXDTMq';
+const AIRTABLE_TABLE = 'Etkinlikler';
+
+const ADMIN_EMAILS = ['busragercin@gmail.com'];
+const ADMIN_PASSCODE = 'thesecret92?'; // bu sifre bu dosyanin icinde duruyor, guvenlik notunu asagida oku
+
+let currentUser = null;
+let isAdmin = false;
+let editingId = null;
+
+let currentDate = new Date();
+let selectedDay = currentDate.getDate();
+let selectedMonth = currentDate.getMonth();
+let selectedYear = currentDate.getFullYear();
+let viewMonth = currentDate.getMonth();
+let viewYear = currentDate.getFullYear();
+let selectedColor = '#ff4d00';
+let activeCategory = 'Tumu';
+
+let events = [];
+let favorites = new Set(); // bu tarayiciya ozel favoriler (localStorage)
+const FAV_KEY = 'startupuniverse_favorites';
+
+// ---------- GIRIS / OTURUM ----------
+function doLogin() {
+  const email = document.getElementById('loginEmail').value.trim().toLowerCase();
+  const errorBox = document.getElementById('loginError');
+  const passGroup = document.getElementById('passcodeGroup');
+  const isValidEmail = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+
+  if (!isValidEmail) {
+    errorBox.textContent = 'Gecerli bir e-posta adresi girin.';
+    errorBox.classList.add('show');
+    return;
+  }
+
+  const emailIsAdmin = ADMIN_EMAILS.map(e => e.toLowerCase()).includes(email);
+
+  if (emailIsAdmin && passGroup.style.display === 'none') {
+    // 1. adim: yonetici e-postasi dogru, sifre alanini goster
+    passGroup.style.display = '';
+    document.getElementById('loginBtnLabel').textContent = 'Sifreyi Onayla';
+    document.getElementById('loginPasscode').focus();
+    errorBox.classList.remove('show');
+    return;
+  }
+
+  if (emailIsAdmin) {
+    // 2. adim: sifreyi kontrol et
+    const passcode = document.getElementById('loginPasscode').value;
+    if (passcode !== ADMIN_PASSCODE) {
+      errorBox.textContent = 'Sifre yanlis.';
+      errorBox.classList.add('show');
+      return;
+    }
+    enterApp(email, true);
+    return;
+  }
+
+  enterApp(email, false);
+}
+
+function enterApp(email, admin) {
+  currentUser = { email };
+  isAdmin = admin;
+  document.getElementById('loginScreen').style.display = 'none';
+  document.getElementById('appRoot').style.display = '';
+  document.getElementById('pillEmail').textContent = email;
+  document.getElementById('roleTag').textContent = isAdmin ? 'Yonetici' : 'Uye';
+  document.getElementById('roleTag').className = 'role-tag ' + (isAdmin ? 'admin' : 'member');
+  document.getElementById('addEventBtn').style.display = isAdmin ? '' : 'none';
+  initApp();
+}
+
+function doLogout() {
+  currentUser = null;
+  isAdmin = false;
+  document.getElementById('appRoot').style.display = 'none';
+  document.getElementById('loginScreen').style.display = 'flex';
+  document.getElementById('loginEmail').value = '';
+  document.getElementById('loginPasscode').value = '';
+  document.getElementById('passcodeGroup').style.display = 'none';
+  document.getElementById('loginBtnLabel').textContent = 'Giris Yap';
+  document.getElementById('loginError').classList.remove('show');
+}
+
+// ---------- ETKINLIKLER (dogrudan Airtable — herkes ayni veriyi gorur) ----------
+function airtableUrl(path) {
+  return `https://api.airtable.com/v0/${AIRTABLE_BASE_ID}/${encodeURIComponent(AIRTABLE_TABLE)}${path}`;
+}
+function airtableHeaders() {
+  return { Authorization: `Bearer ${AIRTABLE_TOKEN}`, 'Content-Type': 'application/json' };
+}
+function toEventFromRecord(r) {
+  const f = r.fields || {};
+  return {
+    id: r.id,
+    title: f['Baslik'] || '',
+    date: f['Tarih'] || '',
+    time: f['Saat'] || '',
+    cat: f['Kategori'] || 'Demo',
+    color: f['Renk'] || '#ff4d00',
+    desc: f['Aciklama'] || '',
+    reminder: !!f['Hatirlatici'],
+  };
+}
+function toAirtableFields(body) {
+  return {
+    'Baslik': body.title || '',
+    'Tarih': body.date || '',
+    'Saat': body.time || '',
+    'Kategori': body.cat || 'Demo',
+    'Renk': body.color || '#ff4d00',
+    'Aciklama': body.desc || '',
+    'Hatirlatici': !!body.reminder,
+  };
+}
+
+async function loadEvents() {
+  try {
+    let records = [];
+    let offset;
+    do {
+      const res = await fetch(airtableUrl(offset ? `?offset=${offset}` : ''), { headers: airtableHeaders() });
+      if (!res.ok) throw new Error('Airtable okuma hatasi');
+      const data = await res.json();
+      records = records.concat(data.records || []);
+      offset = data.offset;
+    } while (offset);
+    events = records.map(toEventFromRecord);
+  } catch (err) {
+    events = [];
+    showToast('Etkinlikler yuklenemedi. Airtable anahtari dogru mu?');
+  }
+}
+
+async function saveEventToServer(body, id) {
+  const res = await fetch(airtableUrl(id ? `/${id}` : ''), {
+    method: id ? 'PATCH' : 'POST',
+    headers: airtableHeaders(),
+    body: JSON.stringify({ fields: toAirtableFields(body) }),
+  });
+  if (!res.ok) throw new Error('Kaydetme hatasi');
+  return toEventFromRecord(await res.json());
+}
+
+async function deleteEventFromServer(id) {
+  const res = await fetch(airtableUrl(`/${id}`), { method: 'DELETE', headers: airtableHeaders() });
+  if (!res.ok) throw new Error('Silme hatasi');
+}
+
+// ---------- FAVORILER (bu tarayiciya ozel, localStorage) ----------
+function loadFavorites() {
+  try {
+    const raw = localStorage.getItem(FAV_KEY);
+    favorites = new Set(raw ? JSON.parse(raw) : []);
+  } catch (err) {
+    favorites = new Set();
+  }
+}
+
+function saveFavoritesLocal() {
+  try {
+    localStorage.setItem(FAV_KEY, JSON.stringify([...favorites]));
+  } catch (err) { /* localStorage kapaliysa favoriler kalici olmaz, kritik degil */ }
+}
+
+function toggleFavorite(id) {
+  if (favorites.has(id)) favorites.delete(id); else favorites.add(id);
+  saveFavoritesLocal();
+  renderEventList();
+  renderUpcoming();
+  renderFavorites();
+}
+
+function renderFavorites() {
+  const container = document.getElementById('favoritesList');
+  const badge = document.getElementById('favoritesBadge');
+  if (!container) return;
+  const favEvents = events.filter(e => favorites.has(e.id)).sort((a,b) => new Date(a.date) - new Date(b.date));
+  badge.textContent = favEvents.length;
+  if (!favEvents.length) {
+    container.innerHTML = '<div style="padding:20px;text-align:center;color:var(--muted);font-size:0.82rem;">Henuz favori etkinliginiz yok</div>';
+    return;
+  }
+  const colorClasses = ['','c2','c3','c4'];
+  container.innerHTML = favEvents.map((ev, i) => {
+    const d = new Date(ev.date);
+    const day = d.getDate();
+    const mo = MONTHS_TR[d.getMonth()].slice(0,3);
+    const cc = colorClasses[i % 4];
+    return `<div class="upcoming-item">
+      <div class="upcoming-date-box ${cc}">
+        <div class="ud-day">${day}</div>
+        <div class="ud-mo">${mo}</div>
+      </div>
+      <div class="upcoming-info">
+        <div class="upcoming-title">${ev.title}</div>
+        <div class="upcoming-time">${ev.time} &bull; ${ev.cat}</div>
+      </div>
+      <button class="icon-btn fav-btn active" title="Favoriden cikar" onclick="toggleFavorite('${ev.id}')">
+        <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+      </button>
+    </div>`;
+  }).join('');
+}
+
+async function initApp() {
+  loadFavorites();
+  await loadEvents();
+  renderCalendar();
+  renderEventList();
+  renderUpcoming();
+  renderFavorites();
+  updateStats();
+}
+
+function getEventDates() {
+  return events.map(e => e.date);
+}
+
+
+function renderCalendar() {
+  const grid = document.getElementById('calGrid');
+  grid.innerHTML = '';
+  const firstDay = new Date(viewYear, viewMonth, 1).getDay();
+  const daysInMonth = new Date(viewYear, viewMonth + 1, 0).getDate();
+  const daysInPrev = new Date(viewYear, viewMonth, 0).getDate();
+  const today = new Date();
+  const eventDates = getEventDates();
+
+  document.getElementById('monthDisplay').textContent = MONTHS_TR[viewMonth] + ' ' + viewYear;
+  document.getElementById('calTitle').textContent = MONTHS_TR[viewMonth] + ' ' + viewYear;
+
+  for (let i = 0; i < firstDay; i++) {
+    const d = daysInPrev - firstDay + 1 + i;
+    const cell = document.createElement('div');
+    cell.className = 'cal-cell other-month';
+    cell.textContent = d;
+    grid.appendChild(cell);
+  }
+
+  for (let d = 1; d <= daysInMonth; d++) {
+    const cell = document.createElement('div');
+    cell.className = 'cal-cell';
+    cell.textContent = d;
+    const dateStr = `${viewYear}-${String(viewMonth+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
+    const isToday = d === today.getDate() && viewMonth === today.getMonth() && viewYear === today.getFullYear();
+    const isSelected = d === selectedDay && viewMonth === selectedMonth && viewYear === selectedYear;
+    const hasEv = eventDates.includes(dateStr);
+    if (isToday) cell.classList.add('today');
+    if (isSelected && !isToday) cell.classList.add('selected');
+    if (hasEv) cell.classList.add('has-event');
+    cell.addEventListener('click', () => selectDate(d, viewMonth, viewYear));
+    grid.appendChild(cell);
+  }
+
+  const remaining = 42 - firstDay - daysInMonth;
+  for (let d = 1; d <= remaining; d++) {
+    const cell = document.createElement('div');
+    cell.className = 'cal-cell other-month';
+    cell.textContent = d;
+    grid.appendChild(cell);
+  }
+}
+
+function selectDate(day, month, year) {
+  selectedDay = day; selectedMonth = month; selectedYear = year;
+  renderCalendar();
+  renderEventList();
+}
+
+function changeMonth(dir) {
+  viewMonth += dir;
+  if (viewMonth > 11) { viewMonth = 0; viewYear++; }
+  if (viewMonth < 0) { viewMonth = 11; viewYear--; }
+  renderCalendar();
+}
+
+function getFilteredEvents() {
+  return events.filter(e => activeCategory === 'Tumu' || e.cat === activeCategory);
+}
+
+function renderEventList() {
+  const container = document.getElementById('eventList');
+  const dateStr = `${selectedYear}-${String(selectedMonth+1).padStart(2,'0')}-${String(selectedDay).padStart(2,'0')}`;
+  const filtered = getFilteredEvents().filter(e => e.date === dateStr);
+  const title = document.getElementById('evListTitle');
+  const count = document.getElementById('evCount');
+
+  title.textContent = `${selectedDay} ${MONTHS_TR[selectedMonth]} Etkinlikleri`;
+  count.textContent = filtered.length ? `${filtered.length} etkinlik` : '';
+
+  if (!filtered.length) {
+    container.innerHTML = `<div class="empty-state">
+      <div class="empty-title">Etkinlik bulunamadi</div>
+      <div class="empty-sub">Bu gun icin etkinlik yok.${isAdmin ? '<br>Yeni bir etkinlik ekleyin.' : ''}</div>
+    </div>`;
+    return;
+  }
+
+  container.innerHTML = filtered.map(ev => `
+    <div class="event-card" style="--ev-color:${ev.color}">
+      <div class="ev-top">
+        <div class="ev-title">${ev.title}</div>
+        <div class="card-actions">
+          <button class="icon-btn fav-btn ${favorites.has(ev.id) ? 'active' : ''}" title="Favorile" onclick="event.stopPropagation();toggleFavorite('${ev.id}')">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="${favorites.has(ev.id) ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+          </button>
+          ${isAdmin ? `
+          <button class="icon-btn" title="Duzenle" onclick="event.stopPropagation();openEditModal('${ev.id}')">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/></svg>
+          </button>
+          <button class="icon-btn danger" title="Sil" onclick="event.stopPropagation();deleteEvent('${ev.id}')">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6M14 11v6"/></svg>
+          </button>` : `<div class="ev-badge">${ev.cat}</div>`}
+        </div>
+      </div>
+      <div class="ev-meta">
+        <div class="ev-meta-item">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+          ${ev.time}
+        </div>
+        <div class="ev-meta-item">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+          ${ev.date.split('-').reverse().join('.')}
+        </div>
+      </div>
+      ${ev.desc ? `<div class="ev-desc">${ev.desc}</div>` : ''}
+      ${ev.reminder ? `<div class="ev-reminder"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>Hatirlatici aktif</div>` : ''}
+    </div>
+  `).join('');
+}
+
+function renderUpcoming() {
+  const today = new Date();
+  const upcoming = getFilteredEvents()
+    .filter(e => new Date(e.date) >= today)
+    .sort((a,b) => new Date(a.date) - new Date(b.date))
+    .slice(0, 5);
+
+  document.getElementById('upcomingBadge').textContent = upcoming.length;
+
+  const colorClasses = ['','c2','c3','c4'];
+  const container = document.getElementById('upcomingList');
+  if (!upcoming.length) {
+    container.innerHTML = '<div style="padding:20px;text-align:center;color:var(--muted);font-size:0.82rem;">Yaklasan etkinlik yok</div>';
+    return;
+  }
+  container.innerHTML = upcoming.map((ev, i) => {
+    const d = new Date(ev.date);
+    const day = d.getDate();
+    const mo = MONTHS_TR[d.getMonth()].slice(0,3);
+    const cc = colorClasses[i % 4];
+    return `<div class="upcoming-item">
+      <div class="upcoming-date-box ${cc}">
+        <div class="ud-day">${day}</div>
+        <div class="ud-mo">${mo}</div>
+      </div>
+      <div class="upcoming-info">
+        <div class="upcoming-title">${ev.title}</div>
+        <div class="upcoming-time">${ev.time} &bull; ${ev.cat}</div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function updateStats() {
+  const today = new Date();
+  const todayStr = today.toISOString().slice(0,10);
+  document.getElementById('stat-total').innerHTML = events.length + '<span>+</span>';
+  document.getElementById('stat-upcoming').innerHTML = events.filter(e => new Date(e.date) >= today).length + '<span></span>';
+  document.getElementById('stat-reminders').innerHTML = events.filter(e => e.reminder).length + '<span></span>';
+  document.getElementById('stat-today').innerHTML = events.filter(e => e.date === todayStr).length + '<span></span>';
+}
+
+function filterCategory(cat) {
+  activeCategory = cat;
+  document.querySelectorAll('.cat-btn').forEach(b => {
+    b.classList.toggle('active-cat', b.dataset.cat === cat);
+  });
+  renderEventList();
+  renderUpcoming();
+}
+
+function openModal() {
+  if (!isAdmin) return;
+  editingId = null;
+  document.getElementById('modalTitle').textContent = 'Yeni Etkinlik';
+  document.getElementById('btnSaveLabel').textContent = 'Etkinligi Kaydet';
+  document.getElementById('inp-title').value = '';
+  document.getElementById('inp-desc').value = '';
+  document.getElementById('inp-time').value = '10:00';
+  document.getElementById('inp-cat').value = 'Demo';
+  document.getElementById('inp-reminder').checked = false;
+  selectColor(document.querySelector('.color-swatch[data-color="#ff4d00"]'));
+  document.getElementById('modalOverlay').classList.add('open');
+  const dateStr = `${selectedYear}-${String(selectedMonth+1).padStart(2,'0')}-${String(selectedDay).padStart(2,'0')}`;
+  document.getElementById('inp-date').value = dateStr;
+  document.getElementById('inp-title').focus();
+}
+
+function openEditModal(id) {
+  if (!isAdmin) return;
+  const ev = events.find(e => e.id === id);
+  if (!ev) return;
+  editingId = id;
+  document.getElementById('modalTitle').textContent = 'Etkinligi Duzenle';
+  document.getElementById('btnSaveLabel').textContent = 'Degisiklikleri Kaydet';
+  document.getElementById('inp-title').value = ev.title;
+  document.getElementById('inp-date').value = ev.date;
+  document.getElementById('inp-time').value = ev.time;
+  document.getElementById('inp-cat').value = ev.cat;
+  document.getElementById('inp-desc').value = ev.desc || '';
+  document.getElementById('inp-reminder').checked = ev.reminder;
+  const swatch = document.querySelector(`.color-swatch[data-color="${ev.color}"]`);
+  if (swatch) selectColor(swatch);
+  document.getElementById('modalOverlay').classList.add('open');
+}
+
+function closeModal() { document.getElementById('modalOverlay').classList.remove('open'); editingId = null; }
+function closeModalOutside(e) { if (e.target === document.getElementById('modalOverlay')) closeModal(); }
+
+function selectColor(el) {
+  document.querySelectorAll('.color-swatch').forEach(s => s.classList.remove('selected'));
+  el.classList.add('selected');
+  selectedColor = el.dataset.color;
+}
+
+async function saveEvent() {
+  if (!isAdmin) return;
+  const title = document.getElementById('inp-title').value.trim();
+  const date = document.getElementById('inp-date').value;
+  const time = document.getElementById('inp-time').value;
+  const cat = document.getElementById('inp-cat').value;
+  const desc = document.getElementById('inp-desc').value.trim();
+  const reminder = document.getElementById('inp-reminder').checked;
+  if (!title || !date) { showToast('Lutfen etkinlik adi ve tarih girin.'); return; }
+
+  const body = { title, date, time, cat, color: selectedColor, desc, reminder };
+
+  try {
+    if (editingId !== null) {
+      const saved = await saveEventToServer(body, editingId);
+      const idx = events.findIndex(e => e.id === editingId);
+      if (idx !== -1) events[idx] = saved;
+    } else {
+      const saved = await saveEventToServer(body, null);
+      events.push(saved);
+    }
+    closeModal();
+    renderCalendar();
+    renderEventList();
+    renderUpcoming();
+    renderFavorites();
+    updateStats();
+    showToast(editingId !== null ? 'Degisiklikler kaydedildi!' : 'Etkinlik basariyla eklendi!');
+  } catch (err) {
+    showToast('Kaydetme basarisiz oldu. Baglantiyi kontrol edin.');
+  }
+}
+
+async function deleteEvent(id) {
+  if (!isAdmin) return;
+  if (!confirm('Bu etkinligi silmek istiyor musunuz?')) return;
+  try {
+    await deleteEventFromServer(id);
+    events = events.filter(e => e.id !== id);
+    favorites.delete(id);
+    saveFavoritesLocal();
+    renderCalendar();
+    renderEventList();
+    renderUpcoming();
+    renderFavorites();
+    updateStats();
+    showToast('Etkinlik silindi.');
+  } catch (err) {
+    showToast('Silme basarisiz oldu. Baglantiyi kontrol edin.');
+  }
+}
+
+function showToast(msg) {
+  const toast = document.getElementById('toast');
+  document.getElementById('toastMsg').textContent = msg;
+  toast.classList.add('show');
+  setTimeout(() => toast.classList.remove('show'), 3000);
+}
+
+function switchView(v) {
+  document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+  event.target.classList.add('active');
+}
+
+// Uygulama, doLogin() basarili oldugunda initApp() ile baslatilir.
+</script>
+</body>
+</html>
